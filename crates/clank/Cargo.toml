@@ -1,0 +1,28 @@
+[package]
+name = "clank"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "clank"
+path = "src/main.rs"
+
+[features]
+default = ["interactive"]
+interactive = ["clank-core/interactive", "dep:brush-interactive"]
+
+[dependencies]
+clank-core = { path = "../clank-core" }
+clank-process = { path = "../clank-process" }
+clank-transcript = { path = "../clank-transcript" }
+brush-core = "0.4"
+tokio = { version = "1", default-features = false, features = ["sync", "macros", "io-util", "rt", "time"] }
+anyhow = "1"
+brush-interactive = { version = "0.3", optional = true, features = ["reedline"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+tokio = { version = "1", features = ["full"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+# No brush-interactive on wasm

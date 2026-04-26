@@ -1,0 +1,37 @@
+[package]
+name = "clank-builtins"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+interactive = []
+
+[dependencies]
+brush-core = "0.4"
+clank-process = { path = "../clank-process" }
+clank-vfs = { path = "../clank-vfs" }
+clank-transcript = { path = "../clank-transcript" }
+clank-auth = { path = "../clank-auth" }
+clank-manifest = { path = "../clank-manifest" }
+clank-ai = { path = "../clank-ai" }
+clank-grease = { path = "../clank-grease" }
+clank-prompts = { path = "../clank-prompts" }
+clap = { version = "4", features = ["derive"] }
+regex = "1"
+glob = "0.3"
+tokio = { version = "1", default-features = false, features = ["time"] }
+thiserror = "2"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+chrono = "0.4"
+dirs = "6"
+sha2 = "0.10"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+rpassword = "7"
+tokio = { version = "1", default-features = false, features = ["process"] }
+
+[dev-dependencies]
+tokio = { version = "1", default-features = false, features = ["macros", "rt", "time"] }
+tempfile = "3"

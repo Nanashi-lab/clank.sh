@@ -1,0 +1,13 @@
+[package]
+name = "clank-process"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+brush-core = "0.4"
+tokio = { version = "1", default-features = false, features = ["sync"] }
+thiserror = "2"
+
+[dev-dependencies]
+tokio = { version = "1", default-features = false, features = ["macros", "rt"] }

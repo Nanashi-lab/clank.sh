@@ -1,0 +1,9 @@
+[package]
+name = "clank-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+clank-transcript = { path = "../clank-transcript" }
+serde = { version = "1", features = ["derive"] }

@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+
+jobs:
+  check:
+    name: Format & Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Clippy (native)
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Clippy (wasm)
+        run: cargo clippy --target wasm32-wasip2 --no-default-features -- -D warnings
+
+  test-native:
+    name: Tests (native)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Run tests
+        run: cargo test --workspace
+
+      - name: Build binary
+        run: cargo build -p clank
+
+      - name: Smoke test
+        run: ./target/debug/clank -c 'echo hello' | grep -q hello
+
+  test-wasm:
+    name: Tests (wasm32-wasip2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+
+      - uses: jcbhmr/setup-wasmtime@v2
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Run tests
+        run: cargo test --workspace --target wasm32-wasip2 --no-default-features
+
+      - name: Build WASM binary
+        run: cargo build -p clank --target wasm32-wasip2 --no-default-features
+
+      - name: Smoke test
+        run: wasmtime run --dir . target/wasm32-wasip2/debug/clank.wasm -- -c 'echo hello' | grep -q hello
